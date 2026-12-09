@@ -163,7 +163,7 @@
 <div class="wrap">
   <header>
     <h1>KB <span>Drill</span></h1>
-    <div class="meta">2026-12-09 · build 20261209-1640.5878583 · 642 carte LEAN / 1249 FULL · fonte: KNOWLEDGE-BASE.md &middot; <a href="kb.html" class="golink">cerca nella KB</a></div>
+    <div class="meta">2026-12-09 · build 20261209-2042.5878583 · 642 carte LEAN / 1249 FULL · fonte: KNOWLEDGE-BASE.md &middot; <a href="kb.html" class="golink">cerca nella KB</a></div>
   </header>
 
   <div class="newbuild" id="newbuild" hidden></div>
@@ -221,6 +221,7 @@ const LEX = new Set(["aback", "abbattuto", "able", "about", "abroad", "abrupt", 
 const CATS = ["Anti-calco","Reflex","Chunks","Phrasal","Idioms","Magic Words","Confusables","Words"];
 const KEY = 'kbdrill.v2';
 const INTERVALS = [1, 3, 7, 16, 35, 75];   // giorni per box 1..6
+const FOCUS_MAX_BOX = 3;                     // le carte del focus non superano il box 3 (7 giorni)
 const NPD_OPTS = [5, 10, 15, 25];
 
 let store = load();
@@ -233,7 +234,6 @@ let draft = '';          // quello che hai gia' scritto, conservato fra un ridis
 let writeMode = store.cfg.write !== false;
 let verdict = null;
 let storia = [], storiaPos = 0;   // le ultime carte valutate, solo da rileggere: non toccano coda, statistiche e scadenze
-capFocus();
 
 const FILLER = /\b(?:to|a|an|the|some|somebody|someone|something|sth|sb|my|your|his|her|its|our|their|be|is|are|am|was|were|been|being|have|has|had)\b/g;
 const PLACE = /\b(?:one's|someone's|somebody's|sb's|sth's)\b/g;
@@ -1858,8 +1858,7 @@ function counts(){
 }
 
 // FOCUS: le voci da portare nel parlato. Nel LEAN le carte nuove escono prima dal focus, poi dalle altre
-// stelle; nel FULL tutte alla pari. Finche' restano nel focus non superano il box 3 (7 giorni)
-const FOCUS_MAX_BOX = 3;
+// stelle; nel FULL tutte alla pari. Finche' restano nel focus non superano il box 3 (FOCUS_MAX_BOX, in testa)
 function badgeFocus(c){
   return c && c.fo ? '<span class="badge focus">\uD83C\uDFAF' + (c.fo === 2 ? '\u2713' : '') + ' focus</span>' : '';
 }
@@ -2438,7 +2437,7 @@ document.addEventListener('keydown', e => {
   else if(!flipped && e.key === '3' && current && current.h){ showHint = true; render(); }
 });
 
-const BUILD = '20261209-1640.5878583';
+const BUILD = '20261209-2042.5878583';
 // il confronto della build sta fuori dal service worker: cosi' l'avviso compare comunque
 (function(){
   const prev = store.cfg.lastBuild;
@@ -2484,6 +2483,9 @@ document.addEventListener('visibilitychange', () => { if(document.visibilityStat
 seg('mToday', mode==='today'); seg('mAll', mode==='all');
 seg('mLean', set==='lean');   seg('mFull', set==='full');
 // tornando dalla ricerca nella KB si riprende dalla carta dove eri
+// 9/12: il tetto del focus sui ripassi gia' fatti. Qui e non in testa: in testa girava prima delle dichiarazioni
+// che usa, e con progressi gia' salvati bloccava l'avvio. Un suo errore non deve mai fermare il drill
+try { capFocus(); } catch(e){ console.error('capFocus', e); }
 if(!restoreSession()) buildSession();
 </script>
 </body>
