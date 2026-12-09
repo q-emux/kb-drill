@@ -1,4 +1,4 @@
-const CACHE = 'kb-drill-20261207-1802.fafaac9';
+const CACHE = 'kb-drill-20261208-2227.9052d67';
 const ASSETS = ['./', './index.html', './kb.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
